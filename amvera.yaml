@@ -5,6 +5,7 @@ meta:
     version: 20
 
 run:
+  scriptName: server.js
   command: env DATA_DIR=/data PORT=3000 npm run start
   containerPort: 3000
   persistenceMount: /data
