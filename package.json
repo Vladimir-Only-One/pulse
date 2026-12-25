@@ -1,0 +1,6 @@
+{
+  "name": "redmi-health-dashboard",
+  "private": true,
+  "version": "0.1.0",
+  "scripts": { "start": "node --preserve-symlinks --preserve-symlinks-main server.js", "test": "node --preserve-symlinks --preserve-symlinks-main --test tests/server.test.js" }
+}

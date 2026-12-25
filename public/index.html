@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Pulse / Health Studio</title><link rel="stylesheet" href="/style.css"></head>
+<body>
+<nav class="rail" aria-label="Разделы дашборда"><div class="brand" aria-label="Health Studio">◈</div><div class="rail-line"></div><button class="rail-active" data-view="overview" title="Обзор" aria-label="Обзор">▦</button><button class="rail-icon" data-view="heart" title="Пульс" aria-label="Пульс">⌁</button><button class="rail-icon" data-view="stats" title="Статистика" aria-label="Статистика">▥</button></nav>
+<main>
+<header><div><div class="eyebrow"><span class="dot"></span> HEALTH STUDIO</div><h1>Обзор здоровья</h1><p class="muted" id="subtitle">Твои показатели в одном месте</p></div><button id="settings">⚙ <span>Подключение</span></button></header>
+<div id="notice" class="notice" hidden></div>
+<div class="date-picker"><div id="day-caption" class="muted">Дата данных</div><select id="day-select" aria-label="Дата данных"><option value="">Последний доступный день</option></select></div>
+<section class="top-grid">
+<article class="card activity"><div class="card-head"><div class="label">ДНЕВНАЯ АКТИВНОСТЬ</div><span class="pill">Шаги</span></div>
+<div class="ring-wrap"><svg viewBox="0 0 220 220" class="ring" aria-label="Прогресс шагов"><circle class="track" cx="110" cy="110" r="92"/><circle id="progress" cx="110" cy="110" r="92" pathLength="100"/></svg><div class="ring-text"><strong id="steps">—</strong><span>шагов</span></div></div>
+<div class="goal"><label for="step-goal">Цель</label> <select id="step-goal" aria-label="Цель шагов"></select></div></article>
+<article class="card heart"><div class="card-head"><div class="label">ПУЛЬС</div><span class="pill pink">♥</span></div>
+<div class="metric"><strong id="bpm">—</strong><span>уд/мин</span></div><div class="muted" id="heart-caption">Последнее измерение</div>
+<div class="heart-range muted" id="heart-range"></div>
+<svg class="chart" id="heart-chart" viewBox="0 0 560 155" preserveAspectRatio="none" aria-label="График пульса, выбери точку для просмотра"></svg><div class="axis"><span>00:00</span><span>06:00</span><span>12:00</span><span>18:00</span><span>24:00</span></div>
+<div class="oxygen-panel"><div class="card-head"><div class="label">КИСЛОРОД В КРОВИ</div><span class="pill oxygen-pill">SpO₂</span></div>
+<div class="metric"><strong id="oxygen-value">—</strong><span>%</span></div><div class="muted" id="oxygen-caption">Нет замеров</div>
+<svg class="chart oxygen-chart" id="oxygen-chart" viewBox="0 0 560 155" preserveAspectRatio="none" aria-label="Замеры кислорода по времени"></svg>
+<div class="axis"><span>00:00</span><span>06:00</span><span>12:00</span><span>18:00</span><span>24:00</span></div><div class="muted" id="oxygen-range"></div></div>
+<div class="heart-controls"><div class="heart-options"><label for="heart-interval">Детализация</label><select id="heart-interval"><option value="raw">Все замеры</option><option value="1">1 минута</option><option value="5">5 минут</option><option value="15">15 минут</option><option value="60">1 час</option></select></div><label for="heart-position">Выбрать точку на графике</label><input id="heart-position" type="range" min="0" max="0" value="0" disabled><div id="heart-hint" class="muted"></div></div>
+</article>
+</section>
+<section class="lower-grid"><article class="card weekly"><div class="card-head"><div><div class="label">ДИНАМИКА</div><h2>Шаги за неделю</h2></div><span class="pill">7 дней</span></div>
+<div class="week-summary"><strong id="week-total">—</strong><span>шагов за 7 дней</span></div><div id="week-coverage" class="muted"></div>
+<div id="bars" class="week-bars" aria-label="Шаги по дням"></div></article>
+<article class="card energy"><div class="label">ЭНЕРГИЯ</div><div class="energy-icon">✦</div><div class="metric"><strong id="calories">—</strong><span>ккал</span></div><div class="muted">Активные калории</div></article></section>
+<footer><span class="dot"></span> Локальное хранение · <span id="status">Ожидание подключения</span></footer>
+</main>
+<dialog id="dialog"><form id="connect"><h2>Подключение</h2><p class="muted">Введи PIN из окна сервера или длинный ключ доступа.</p><label>PIN или ключ доступа<input id="token" type="password" autocomplete="off" required></label><div class="actions"><button type="button" id="close">Закрыть</button><button class="primary" type="submit">Подключить</button></div><p id="error" role="alert"></p></form><hr><label for="refresh-interval">Обновлять дашборд</label><select id="refresh-interval"><option value="60000">Каждую минуту</option><option value="300000" selected>Каждые 5 минут</option><option value="3600000">Каждый час</option><option value="7200000">Каждые 2 часа</option></select><p class="muted">Интервал применяется, пока дашборд открыт.</p><hr><p><a class="download" href="/bridge.apk">Скачать Android-посредник</a></p><button id="demo">Показать пример</button><button id="refresh">Обновить сейчас</button></dialog>
+<script src="/app.js?v=20261223-7"></script></body></html>
