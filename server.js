@@ -14,7 +14,7 @@ const publicDir = path.join(__dirname, 'public');
 let pairCode = String(crypto.randomInt(100000, 1000000));
 const pairCodeExpiresAt = Date.now() + 15 * 60 * 1000;
 const pairAttempts = new Map();
-const assets = { '/': ['index.html','text/html; charset=utf-8'], '/app.js': ['app.js','text/javascript; charset=utf-8'], '/style.css': ['style.css','text/css; charset=utf-8'] };
+const assets = { '/': ['index.html','text/html; charset=utf-8'], '/app.js': ['app.js','text/javascript; charset=utf-8'], '/style.css': ['style.css','text/css; charset=utf-8'], '/favicon.svg': ['favicon.svg','image/svg+xml'] };
 function readDays() { return fs.existsSync(dataFile) ? JSON.parse(fs.readFileSync(dataFile, 'utf8')) : {}; }
 function validDay(d) {
   return d && typeof d.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(d.date) &&
