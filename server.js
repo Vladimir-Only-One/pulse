@@ -7,8 +7,12 @@ const os = require('node:os');
 const dir = process.env.DATA_DIR ? path.resolve(process.env.DATA_DIR) : path.join(__dirname, '.local');
 fs.mkdirSync(dir, { recursive: true });
 const tokenFile = path.join(dir, 'token');
-if (!fs.existsSync(tokenFile)) fs.writeFileSync(tokenFile, crypto.randomBytes(24).toString('hex'), { mode: 0o600 });
-const token = fs.readFileSync(tokenFile, 'utf8').trim();
+const configuredToken = process.env.HEALTH_WRITE_TOKEN?.trim();
+if (configuredToken && !/^[a-fA-F0-9]{48}$/.test(configuredToken)) {
+  throw new Error('HEALTH_WRITE_TOKEN должен содержать 48 шестнадцатеричных символов');
+}
+if (!configuredToken && !fs.existsSync(tokenFile)) fs.writeFileSync(tokenFile, crypto.randomBytes(24).toString('hex'), { mode: 0o600 });
+const token = configuredToken ? configuredToken.toLowerCase() : fs.readFileSync(tokenFile, 'utf8').trim();
 const dataFile = path.join(dir, 'days.json');
 const publicDir = path.join(__dirname, 'public');
 let pairCode = String(crypto.randomInt(100000, 1000000));
@@ -34,6 +38,11 @@ const server = http.createServer(async (req, res) => {
   res.setHeader('X-Content-Type-Options', 'nosniff');
   const send = (status, obj) => { res.writeHead(status, {'Content-Type':'application/json; charset=utf-8'}); res.end(JSON.stringify(obj)); };
   const url = new URL(req.url, 'http://localhost');
+  if (req.method === 'GET' && url.pathname === '/api/public/days') {
+    try {
+      return send(200, Object.values(readDays()).sort((a,b) => a.date.localeCompare(b.date)));
+    } catch { return send(500, {error:'Не удалось прочитать данные'}); }
+  }
   if (req.method === 'POST' && url.pathname === '/api/pair') {
     const ip = req.socket.remoteAddress || 'unknown';
     const now = Date.now();

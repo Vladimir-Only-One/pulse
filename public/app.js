@@ -255,40 +255,12 @@ async function requestApi(url, options, operation='Запрос к сервер�
     throw new Error(operation+': не удалось связаться с сервером. Проверь адрес страницы и локальную сеть.');
   } finally { clearTimeout(timeout); }
 }
-async function load(token) {
-  const r=await requestApi('/api/read',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({token})},'Загрузка данных');
-  if(r.status===401||r.status===403) throw new Error('Ключ не принят. Введи актуальный ключ или PIN из окна сервера.');
-  if(!r.ok) throw new Error('Сервер ответил с ошибкой '+r.status);
-  return r.json();
-}
-async function resolveAccessCode(input) {
-  const trimmed=input.trim();
-  const compact=trimmed.replace(/\s/g,'');
-  const keyMatch=trimmed.match(/(?:^|[^a-fA-F0-9])([a-fA-F0-9]{48})(?![a-fA-F0-9])/);
-  if(keyMatch) return keyMatch[1].toLowerCase();
-  if(!/^\d{6}$/.test(compact)) {
-    throw new Error('Введи PIN из 6 цифр или ключ из 48 символов. Можно вставить строку «Код доступа» целиком.');
-  }
-  const code=compact;
-  const r=await requestApi('/api/pair',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code})},'Проверка PIN');
-  if(!r.ok) {
-    const body=await r.json().catch(()=>({}));
-    throw new Error(body.error||'PIN не принят. Перезапусти сервер для нового PIN.');
-  }
-  const body=await r.json();
-  if(!body.token) throw new Error('Сервер не вернул ключ. Обнови сервер и повтори.');
-  return body.token;
-}
 async function refresh() {
-  const token=localStorage.getItem('pulse-token');
-  if(!token) {
-    render([]); $('status').textContent='Подключение не настроено';
-    $('notice').hidden=false;
-    $('notice').textContent='Подключи браузер к серверу через «Подключение». Для Amvera используй ключ из журнала запуска облачного проекта.';
-    return;
-  }
   try {
-    const days=await load(token); demo=false; $('notice').hidden=true; render(days);
+    const r=await requestApi('/api/public/days',{},'Загрузка данных');
+    if(!r.ok) throw new Error('Сервер ответил с ошибкой '+r.status);
+    const days=await r.json(); demo=false; render(days);
+    $('notice').hidden=true;
     if(days.length) {
       const latest=days.reduce((a,b)=>!a.syncedAt||Date.parse(b.syncedAt)>Date.parse(a.syncedAt)?b:a,{});
       const when=latest.syncedAt?new Date(latest.syncedAt).toLocaleString('ru-RU',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'';
@@ -296,10 +268,9 @@ async function refresh() {
     } else {
       $('status').textContent='Ожидание данных';
       $('notice').hidden=false;
-      $('notice').textContent='Браузер подключён. На этом сервере пока нет записей. В Android-посреднике проверь адрес Amvera и ключ, затем запусти синхронизацию.';
+      $('notice').textContent='На сервере пока нет записей. Проверь синхронизацию Android-посредника.';
     }
-  }
-  catch(e) {
+  } catch(e) {
     $('status').textContent='Ошибка обновления';
     $('notice').hidden=false;
     $('notice').textContent='Не удалось обновить данные: '+(e.message||'неизвестная ошибка');
@@ -307,18 +278,6 @@ async function refresh() {
 }
 $('settings').onclick=()=>$('dialog').showModal();
 $('close').onclick=()=>$('dialog').close();
-$('connect').onsubmit=async e=>{
-  e.preventDefault();
-  const submit=$('connect').querySelector('[type=submit]');
-  submit.disabled=true;
-  try {
-    const token=await resolveAccessCode($('token').value.trim());
-    await load(token);
-    localStorage.setItem('pulse-token',token); $('error').textContent=''; $('token').value=''; $('dialog').close(); await refresh();
-  }
-  catch(err) {$('error').textContent=err.message;}
-  finally {submit.disabled=false;}
-};
 $('demo').onclick=()=>{
   const days=lastDays().map((d,i)=>({date:dateKey(d),steps:[4300,7200,6100,8100,5300,9400,5700][i],calories:240+i*18,heart:[]}));
   const d=new Date(); d.setHours(0,0,0,0);
