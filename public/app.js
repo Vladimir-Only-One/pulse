@@ -281,14 +281,23 @@ async function resolveAccessCode(input) {
 }
 async function refresh() {
   const token=localStorage.getItem('pulse-token');
-  if(!token) {render([]); $('status').textContent='Подключение не настроено'; return;}
+  if(!token) {
+    render([]); $('status').textContent='Подключение не настроено';
+    $('notice').hidden=false;
+    $('notice').textContent='Подключи браузер к серверу через «Подключение». Для Amvera используй ключ из журнала запуска облачного проекта.';
+    return;
+  }
   try {
     const days=await load(token); demo=false; $('notice').hidden=true; render(days);
     if(days.length) {
       const latest=days.reduce((a,b)=>!a.syncedAt||Date.parse(b.syncedAt)>Date.parse(a.syncedAt)?b:a,{});
       const when=latest.syncedAt?new Date(latest.syncedAt).toLocaleString('ru-RU',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'';
       $('status').textContent=when?'Данные получены · '+when:'Данные получены';
-    } else $('status').textContent='Ожидание данных';
+    } else {
+      $('status').textContent='Ожидание данных';
+      $('notice').hidden=false;
+      $('notice').textContent='Браузер подключён. На этом сервере пока нет записей. В Android-посреднике проверь адрес Amvera и ключ, затем запусти синхронизацию.';
+    }
   }
   catch(e) {
     $('status').textContent='Ошибка обновления';
